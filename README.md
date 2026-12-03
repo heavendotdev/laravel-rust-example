@@ -45,6 +45,26 @@ You need a Heaven account with a pool that has room for a Computer, and the
 The site checker fetches any HTTPS address a visitor types in. Keep the site
 private, or take the checker out, before you open the site to everyone.
 
+## Preview a branch
+
+Copy the Computer, then push the branch to the copy:
+
+```sh
+heaven create my-app-my-branch --copy my-app
+git push my-app-my-branch@heaven.dev:app my-branch:main
+```
+
+The copy was ready in 3 seconds, and the branch went live at
+`https://my-app-my-branch.heaven.dev` 21 seconds later. A copy starts with
+everything on the original's disk: Rust, Cargo's compiled dependencies,
+Postgres and its data, and `~/app.env`, so treat it like the original. It's
+private to you, since shares stay with the original, and its worker and
+scheduler use its own copy of the database. Delete it when you're done:
+
+```sh
+heaven delete my-app-my-branch
+```
+
 ## How it runs on Heaven
 
 Heaven's [git push deploys](https://heaven.dev/docs/deploys) build each commit
@@ -62,8 +82,10 @@ switch visitors to it. This example adds five things for that:
 - **Files that outlive a deploy.** Each commit's directory is deleted two
   deploys later, so `bin/heaven-web` points `storage/` at `$HEAVEN_DATA_DIR`,
   which Heaven keeps. Settings live in `~/app.env`, outside the repository.
-  The starter's `.cargo/config.toml` already keeps Cargo's build directory in
-  `~/.cargo`, which is why a push recompiles only the app's own code.
+  `APP_URL` defaults to the Computer's own address; set it there for a
+  custom domain. The starter's `.cargo/config.toml` already keeps Cargo's
+  build directory in `~/.cargo`, which is why a push recompiles only the
+  app's own code.
 - **HTTPS links.** Heaven's HTTPS proxy reaches the app from `127.0.0.1`, so
   [`src/app.rs`](src/app.rs) trusts loopback as a proxy. Without it the app
   sees plain HTTP, builds `http://` redirects, and browsers refuse to follow
@@ -85,6 +107,7 @@ On a new Computer in a pool of one Heaven Tiny block (2 shared vCPUs,
 | Setup script | 24 s |
 | First push, until live | 6 min 13 s (frontend 7 s, binary 6 min 5 s) |
 | Push of a change to the app's code, until live | 16 s (frontend 5 s, binary 9 s) |
+| Branch preview: copy the Computer, then push | Copy 3 s, then live 21 s later |
 | Release binary | 58 MB |
 | Cargo build directory | 1.3 GB, plus 361 MB of downloaded crates |
 | Memory in use on the Computer at the first build's peak | About 1.7 GB |
