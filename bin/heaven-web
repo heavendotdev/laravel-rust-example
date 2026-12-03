@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# The Procfile's web: line. Heaven keeps only that line running, so this
+# script runs the web server, a queue worker and the scheduler together.
+# If one of them stops, it stops the others and exits, and Heaven starts
+# the app again.
+set -euo pipefail
+set -a; . "$HOME/app.env"; set +a
+
+# Each commit's directory is deleted two deploys later. Keep storage/
+# (uploads, logs) in the directory Heaven keeps across deploys instead.
+mkdir -p "$HEAVEN_DATA_DIR/storage/app/private" "$HEAVEN_DATA_DIR/storage/app/public" "$HEAVEN_DATA_DIR/storage/logs"
+if [ ! -L storage ]; then
+    rm -rf storage
+    ln -s "$HEAVEN_DATA_DIR/storage" storage
+fi
+
+export SERVER_HOST=127.0.0.1 SERVER_PORT="$PORT"
+app=./target/release/example-app
+
+"$app" migrate --force
+"$app" queue:work & worker=$!
+"$app" schedule:work & scheduler=$!
+"$app" & server=$!
+
+stop() { kill -TERM "$server" "$worker" "$scheduler" 2>/dev/null || true; wait || true; }
+trap 'stop; exit 0' TERM INT
+wait -n "$server" "$worker" "$scheduler" || true
+stop
+exit 1

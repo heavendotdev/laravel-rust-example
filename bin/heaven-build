@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# heaven.json's build command. Heaven runs it in each commit's directory
+# before starting the new version. Cargo's build directory is shared across
+# commits (.cargo/config.toml), so a push recompiles only what changed.
+set -euo pipefail
+export PATH="$HOME/.cargo/bin:$PATH"
+
+start=$SECONDS
+npm ci --no-audit --no-fund --loglevel=error
+npm run build
+echo "Frontend built in $((SECONDS - start))s."
+
+start=$SECONDS
+cargo build --release --locked
+echo "Binary built in $((SECONDS - start))s ($(du -h target/release/example-app | cut -f1))."

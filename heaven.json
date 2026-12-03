@@ -1,0 +1,6 @@
+{
+    "build": "bin/heaven-build",
+    "build_timeout": 2400,
+    "health": { "path": "/up", "timeout": 120 },
+    "drain": 20
+}

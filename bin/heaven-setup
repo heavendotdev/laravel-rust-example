@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Sets up a new Heaven Computer to build and run this app. Run it once,
+# from your own machine:
+#
+#   ssh my-app@heaven.dev 'bash -s' < bin/heaven-setup
+#
+# It installs Rust, Node.js and Postgres, makes the database, and writes
+# the app's settings to ~/app.env. Running it again keeps what's there.
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+name=$(hostname)
+url=${APP_URL:-https://$name.heaven.dev}
+
+echo "Installing packages..."
+sudo apt-get update -qq
+sudo apt-get install -y -qq build-essential pkg-config libssl-dev postgresql >/dev/null
+
+# The frontend build needs Node.js 22.18 or later (package.json "engines").
+if ! node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 22 || (a == 22 && b >= 18) ? 0 : 1)' 2>/dev/null; then
+    echo "Installing Node.js 24..."
+    curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - >/dev/null
+    sudo apt-get install -y -qq nodejs >/dev/null
+fi
+
+if [ ! -x "$HOME/.cargo/bin/cargo" ]; then
+    echo "Installing Rust..."
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y -q --profile minimal >/dev/null 2>&1
+fi
+"$HOME/.cargo/bin/rustup" update stable >/dev/null 2>&1
+
+if [ ! -f "$HOME/app.env" ]; then
+    echo "Making the database..."
+    password=$(openssl rand -hex 24)
+    sudo -u postgres psql -v ON_ERROR_STOP=1 -q <<SQL
+CREATE ROLE laravel LOGIN PASSWORD '$password';
+CREATE DATABASE laravel OWNER laravel;
+SQL
+    umask 077
+    cat >"$HOME/app.env" <<ENV
+APP_NAME="Laravel for Rust on Heaven"
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=base64:$(openssl rand -base64 32)
+APP_URL=$url
+LOG_CHANNEL=stderr
+LOG_LEVEL=info
+DB_CONNECTION=postgres
+DATABASE_URL=postgres://laravel:$password@127.0.0.1/laravel
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+BROADCAST_CONNECTION=log
+MAIL_MAILER=log
+FILESYSTEM_DISK=local
+ENV
+fi
+
+echo "Ready: Rust $("$HOME/.cargo/bin/rustc" --version | cut -d' ' -f2), Node.js $(node --version), $(psql --version | cut -d' ' -f1,3)."
+echo "Settings are in ~/app.env. Now push: git push $name@heaven.dev:app main"
