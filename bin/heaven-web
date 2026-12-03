@@ -5,6 +5,10 @@
 # the app again.
 set -euo pipefail
 set -a; . "$HOME/app.env"; set +a
+# Laravel answers only requests for APP_URL's host. Unless ~/app.env sets
+# one (a custom domain), use this Computer's own address, so a copy of the
+# Computer serves at its own address too.
+export APP_URL="${APP_URL:-https://$(hostname).heaven.dev}"
 
 # Each commit's directory is deleted two deploys later. Keep storage/
 # (uploads, logs) in the directory Heaven keeps across deploys instead.

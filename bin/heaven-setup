@@ -10,7 +10,6 @@ set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
 name=$(hostname)
-url=${APP_URL:-https://$name.heaven.dev}
 
 echo "Installing packages..."
 sudo apt-get update -qq
@@ -42,7 +41,7 @@ APP_NAME="Laravel for Rust on Heaven"
 APP_ENV=production
 APP_DEBUG=false
 APP_KEY=base64:$(openssl rand -base64 32)
-APP_URL=$url
+${APP_URL:+APP_URL=$APP_URL}
 LOG_CHANNEL=stderr
 LOG_LEVEL=info
 DB_CONNECTION=postgres
