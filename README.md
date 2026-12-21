@@ -27,6 +27,14 @@ hvn sandbox exec laravel-check -- 'cd /work && npm ci && npm run types:check && 
 
 For the Rust suite, set up a disposable PostgreSQL database and a stable Rust toolchain in the guest. Follow the [Laravel for Rust installation guide](https://laravel.com/rust/docs/installation). Use a test `DATABASE_URL` in the guest and run `cargo test`. Keep production credentials out of the sandbox. For database durability, read the [disk mode guidance](https://heaven.dev/docs/files#disk-mode).
 
+## Keep working on a change
+
+The archive above contains only committed files. To keep edits you make inside the VM and resume running processes, follow the [development environment guide](https://heaven.dev/use-cases/development-environments) before stopping the sandbox.
+
+For a UI review, start the app in the sandbox with test data and [share a private HTTPS preview](https://heaven.dev/use-cases/app-previews). The frontend build alone does not start a web server.
+
+## Finish the run
+
 [Download](https://heaven.dev/docs/files) any results you need. To keep the files for a later run, use `hvn sandbox stop laravel-check`. To discard the sandbox and its files permanently, check its ID first and use `hvn sandbox delete` with that ID. Closing your terminal alone leaves the sandbox running.
 
 ## Previous deployment example
