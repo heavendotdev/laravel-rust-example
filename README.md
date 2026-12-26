@@ -1,6 +1,6 @@
 # Test Laravel for Rust in a Heaven sandbox
 
-This example checks an HTTPS address in a queued job and shows its status code and response time. [Heaven](https://heaven.dev) provides fast, reliable, and cheap sandboxes for coding agents. Use a disposable Linux VM to check a change before deploying it.
+This example checks an HTTPS address in a queued job and shows its status code and response time. [Heaven](https://heaven.dev) provides fast, cheap, and reliable sandboxes for coding agents. Use a disposable Linux VM to check a change before deploying it.
 
 ## Test the frontend in a sandbox
 
